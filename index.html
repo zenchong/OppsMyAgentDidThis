@@ -135,7 +135,37 @@ section{scroll-margin-top:16px}
 .tab-hint{color:var(--muted);font-size:.88rem;font-weight:600;padding-left:6px}
 .tab-panel[hidden],#below-map[hidden]{display:none}
 .detail{margin-top:0}
-.detail.cs{border-top:6px solid #c2187a}.detail.fd{border-top:6px solid #1a5fd7}.detail.ix{border-top:6px solid #0a2547}
+.detail.cs{border-top:6px solid #c2187a}.detail.fd{border-top:6px solid #1a5fd7}.detail.ix{border-top:6px solid #0a2547}.detail.lc{border-top:6px solid #0b7a6e}
+.tab-dot.lc{background:#0b7a6e}.pill.lc{background:#0b7a6e}
+.line-badge.lc{background:#0b7a6e}
+
+/* my lifecycle, in timeline: Zen's line, under the 2026 map */
+.lc-card{background:var(--map-bg);border:1px solid var(--line);border-radius:18px;padding:22px 22px 14px;margin-top:16px}
+.lc-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.lc-head h2{margin:0;font-size:1.35rem}
+.lc-head p{margin:6px 0 0;color:var(--muted);max-width:72ch}
+.lc-track{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:30px 0 6px}
+.lc-track::before{content:"";position:absolute;left:6%;right:6%;top:15px;height:8px;border-radius:4px;background:#0b7a6e}
+.lc-stop{position:relative;background:none;border:0;padding:0 4px 10px;color:var(--ink);text-align:center;min-height:44px;z-index:1}
+.lc-stop .lc-dot{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 auto;border-radius:50%;
+ background:#0b7a6e;border:3px solid #0b7a6e;color:#fff;font-weight:800;font-size:.95rem;transition:transform .15s}
+.lc-stop.gate .lc-dot{background:var(--map-bg);color:var(--teal);border-width:4px}
+.lc-stop:hover .lc-dot,.lc-stop:focus-visible .lc-dot{transform:scale(1.18)}
+.lc-stop:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:12px}
+.lc-stop[aria-pressed="true"] .lc-dot{box-shadow:0 0 0 5px var(--map-bg),0 0 0 9px var(--ink)}
+.lc-stop.visited .lc-dot::after{content:"\2713";font-size:.8rem;margin-left:1px}
+.lc-stop .lc-when{display:block;margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.04em}
+.lc-stop .lc-name{display:block;margin-top:3px;font-weight:700;font-size:.88rem;line-height:1.22}
+.lc-stop .lc-gate{display:block;margin-top:3px;font-size:.76rem;color:var(--muted);line-height:1.25}
+.lc-foot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;border-top:1px solid var(--line);padding:11px 2px 4px;color:var(--muted);font-size:.86rem}
+.lc-foot b{color:var(--ink)}
+@media(max-width:820px){
+  .lc-track{grid-template-columns:minmax(0,1fr);margin:18px 0 4px;padding-left:8px}
+  .lc-track::before{left:26px;right:auto;top:14px;bottom:14px;width:7px;height:auto}
+  .lc-stop{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 6px}
+  .lc-stop .lc-dot{flex:none;margin:0}
+  .lc-stop .lc-when{margin-top:0}
+}
 .station-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px}
 @media(max-width:720px){
   .tab-wrap{flex:1 1 44%}
@@ -242,6 +272,25 @@ footer{color:var(--muted);font-size:.88rem;margin-top:44px;border-top:1px solid 
     <div class="src"><b>Aminata Mariétou GUEYE</b> · <a href="https://amgueye.dev" target="_blank" rel="noopener">amgueye.dev</a><br>
     Status at release. Sources: Microsoft Learn, Foundry blog. Icons © Microsoft.</div>
   </div>
+
+  <section class="lc-card" aria-labelledby="lc-h">
+    <div class="lc-head">
+      <div>
+        <span class="line-badge lc">My Lifecycle</span>
+        <h2 id="lc-h">My lifecycle, in timeline</h2>
+        <p>Zen’s line, under the 2026 map: from triage on Day 0 to Day 60 proof — or Park. Hollow stops are gates: nothing passes them on a promise. Tap a stage; it opens as its own tab.</p>
+      </div>
+      <div class="legend">
+        <span><i class="filled"></i>Stage</span>
+        <span><i class="hollow"></i>Gate — human decides</span>
+      </div>
+    </div>
+    <div class="lc-track" id="lcTrack" role="group" aria-label="My lifecycle timeline, Day 0 to Day 60"></div>
+    <div class="lc-foot">
+      <span><b>Day 0</b> Triage asks: “What’s the last decision someone made differently because of your model?”</span>
+      <span><b>Day 60</b> Proof or Park — throughput up, inventory down, or operating expense down.</span>
+    </div>
+  </section>
 
   </div>
   <div id="station-panels"></div>
@@ -421,6 +470,51 @@ var STATIONS=[
   learn:"Learn faster: prompt library discipline — classify first, extract code second, every prompt shelved with its limits stated.",
   file:"Prompt Library"}
 ];
+/* My lifecycle, in timeline — Zen's own line, Day 0 to Day 60.
+   Triage and Environment come before Build; Evaluation gates Publish;
+   Day 60 proof or Park closes the line. Hollow stop = gate. */
+var LIFECYCLE=[
+ {id:"lc-triage",line:"lc",gate:true,month:"Day 0",when:"Day 0",name:"Triage",status:"Gate — MVP · Rescope · Park",ga:true,
+  gateNote:"Decision + KPI named",
+  what:"Every use case starts here, before any build. Name the decision it changes, the owner, the KPI it moves, and the Theory of Constraints trace: throughput up, inventory down, or operating expense down.",
+  learn:"Gate: MVP, Rescope, or Park. The opening question is always: “What’s the last decision someone made differently because of your model?” No decision, no build.",
+  file:"Lifecycle / Triage"},
+ {id:"lc-environment",line:"lc",month:"Before build",when:"Before build",name:"Environment",status:"Zone · groups · test track",ga:true,
+  gateNote:"Right zone, right group",
+  what:"The agent gets its place before it gets its prompt: zone, environment strategy and groups, implemented centrally. Dev, sandbox and production are separate stops, not one default environment with good intentions.",
+  learn:"Environment strategy is the test track. A sandbox is not a control — the zone and the group decide what the agent can touch and who can promote it.",
+  file:"Governance / Environment Strategy"},
+ {id:"lc-build",line:"lc",month:"Build",when:"Build",name:"Build",status:"Lowest agency that works",ga:true,
+  gateNote:"Feature → workflow → agent",
+  what:"Build at the lowest agency that changes the decision: single-LLM feature before workflow, workflow before agent. Deterministic code owns the known path; the model handles only the ambiguity.",
+  learn:"Agency up means capability up — and cost, latency and consequences up with it. Name the owner, cost limit and stop condition while building, not after.",
+  file:"Lifecycle / Build"},
+ {id:"lc-evaluation",line:"lc",gate:true,month:"Before publish",when:"Before publish",name:"Evaluation ★",status:"Gate — no eval, no production",ga:true,
+  gateNote:"Must-pass 100%, safety never averaged",
+  what:"Stage two of the lifecycle, always before Publish. Manual design eval, automated run eval, human decides. Three sets: must-pass near 100%, non-critical below 100% is information, guardrail near zero leak.",
+  learn:"Eval is most important and feedback loop a must. Critical cases at 100%; a safety failure is never averaged away. Thresholds are set by hand, never defaulted.",
+  file:"Lifecycle / Evaluation"},
+ {id:"lc-publish",line:"lc",gate:true,month:"Go only",when:"Go only",name:"Publish / Update",status:"Gate — human Go verdict",ga:true,
+  gateNote:"Version, rollback, re-run eval",
+  what:"Publish is a gate, not a button. Only a Go verdict from evaluation lets the agent meet users — and every update, however small, is a publish event that re-runs the test sets.",
+  learn:"Version, change note, rollback path, and the same eval green on this version. Anything public, paid or hard to undo stops for a human first.",
+  file:"Lifecycle / Publish / Update"},
+ {id:"lc-governance",line:"lc",month:"Always on",when:"Always on",name:"Security & Governance",status:"Identity · registry · cost · off-switch",ga:true,
+  gateNote:"Allowed, owned, within budget",
+  what:"Running agents stay governed: per-agent Entra identity, a registry entry, cost and Copilot Credit limits with a named owner, and a Block / Remove off-switch that has actually been tested.",
+  learn:"Dangerous tools — delete, send, pay, publish, change permissions — are denied by default. Scale precondition: centralised enforceable baseline before more agents, not after sprawl.",
+  file:"Lifecycle / Security & Governance"},
+ {id:"lc-analytics",line:"lc",month:"Feedback loop",when:"Feedback loop",name:"Analytics",status:"Usage, sessions, failures back to eval",ga:true,
+  gateNote:"Failures become test cases",
+  what:"Analytics reads what the agent did in production — usage, sessions, cost, and where it failed. Failures do not stay in a dashboard; they travel back up the line and become evaluation cases.",
+  learn:"Feedback loop a must: no feedback loop, no scale. Every real failure earns a must-pass or guardrail case before the next publish.",
+  file:"Lifecycle / Analytics"},
+ {id:"lc-day60",line:"lc",gate:true,month:"Day 60",when:"Day 60",name:"Day 60 Proof or Park",status:"Gate — prove value or park it",ga:true,
+  gateNote:"Throughput, inventory or expense",
+  what:"Sixty days after triage, the TOC trace from Day 0 is reviewed against reality: higher net profit, ROI or cash flow — throughput up, inventory down, or operating expense down. Proof keeps the agent; no proof parks it.",
+  learn:"Day 60 proof or Park. An agent that cannot show the decision it changed and the value it moved is inventory, not an asset.",
+  file:"Lifecycle / Day 60 Proof"}
+];
 var MONTHS=[["Jan",4],["Feb",12],["Apr",28],["May",36],["Jun",44],["Jul",52],["Aug",60],["Sep",68],["Nov",84],["Dec",92]];
 var visited={}, currentId="mar", stationBtns={};
 
@@ -450,8 +544,21 @@ STATIONS.forEach(function(s){
 function linePill(s){
   if(s.line==="cs")return '<span class="pill cs">Copilot Studio line</span>';
   if(s.line==="fd")return '<span class="pill fd">Foundry line</span>';
+  if(s.line==="lc")return '<span class="pill lc">My Lifecycle line</span>';
   return '<span class="pill ix">Interchange — both lines</span>';
 }
+/* render my lifecycle timeline stops */
+var lcBtns={};
+LIFECYCLE.forEach(function(s,i){
+  var b=document.createElement("button");b.type="button";
+  b.className="lc-stop"+(s.gate?" gate":"");
+  b.setAttribute("aria-pressed","false");
+  b.setAttribute("aria-label","Stage "+(i+1)+", "+s.name+", "+s.when+", "+s.status);
+  b.innerHTML='<span class="lc-dot">'+(i+1)+'</span><span><span class="lc-when">'+esc(s.when)
+    +'</span><span class="lc-name">'+esc(s.name)+'</span><span class="lc-gate">'+esc(s.gateNote)+"</span></span>";
+  b.addEventListener("click",function(){openStationTab(s.id)});
+  $("lcTrack").appendChild(b);lcBtns[s.id]=b;
+});
 function updateProgress(){
   var n=Object.keys(visited).length;
   $("progress").textContent=n+" of "+STATIONS.length+" stations visited"+(n===STATIONS.length?" — full line ridden. Next milestone, 2027: prove your agent is right.":" — tap a station; it opens as a new tab.");
@@ -480,11 +587,17 @@ function closeStationTab(id){
   if(currentId===id)activateTab(openTabs.length?openTabs[Math.min(i,openTabs.length-1)]:"map");
 }
 function openStationTab(id){
-  var i=STATIONS.map(function(s){return s.id}).indexOf(id);if(i<0)return;
-  var s=STATIONS[i];visited[id]=true;
+  var group=LIFECYCLE.some(function(s){return s.id===id})?LIFECYCLE:STATIONS;
+  var i=group.map(function(s){return s.id}).indexOf(id);if(i<0)return;
+  var s=group[i];
+  if(group===STATIONS)visited[id]=true;
   Object.keys(stationBtns).forEach(function(k){
     stationBtns[k].setAttribute("aria-pressed",k===id?"true":"false");
     stationBtns[k].classList.toggle("visited",!!visited[k]);
+  });
+  Object.keys(lcBtns).forEach(function(k){
+    lcBtns[k].setAttribute("aria-pressed",k===id?"true":"false");
+    if(k===id)lcBtns[k].classList.add("visited");
   });
   updateProgress();
   if(openTabs.indexOf(id)>-1){activateTab(id);$("tab-"+id).focus({preventScroll:true});return}
@@ -498,24 +611,29 @@ function openStationTab(id){
   wrap.querySelector(".tab").addEventListener("click",function(){activateTab(id)});
   wrap.querySelector(".tab-close").addEventListener("click",function(){closeStationTab(id)});
   $("tabbar").appendChild(wrap);
-  var prev=STATIONS[i-1],next=STATIONS[i+1];
+  var prev=group[i-1],next=group[i+1];
   var panel=document.createElement("article");
   panel.className="tab-panel detail "+s.line;panel.id="panel-"+id;
   panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby","tab-"+id);panel.hidden=true;
-  panel.innerHTML='<div class="station-top"><span class="crumb">Station tab · 2026 / '+esc(s.month)+" / "+esc(s.file)+"</span>"
+  panel.innerHTML='<div class="station-top"><span class="crumb">'
+    +(s.line==="lc"?"Lifecycle tab · Stage "+(i+1)+" of "+LIFECYCLE.length+" · "+esc(s.when)+" / "+esc(s.file)
+                    :"Station tab · 2026 / "+esc(s.month)+" / "+esc(s.file))+"</span>"
     +'<button class="btn ghost" type="button" data-back>← Back to Metro Map tab</button></div>'
     +"<h3>"+esc(s.name)+"</h3>"
     +"<div>"+linePill(s)+'<span class="pill '+(s.ga?"ga":"prev")+'">'+esc(s.status)+"</span></div>"
     +"<p>"+esc(s.what)+"</p>"
-    +'<div class="learn-box"><b>Learn faster:</b> '+esc(s.learn.replace(/^Learn faster: /,""))+"</div>"
+    +'<div class="learn-box"><b>'+(s.line==="lc"?(s.gate?"The gate:":"Hold the line:"):"Learn faster:")+'</b> '+esc(s.learn.replace(/^Learn faster: /,""))+"</div>"
     +'<div class="row">'
     +(prev?'<button class="btn ghost" type="button" data-go="'+prev.id+'">← Open '+esc(prev.name)+" tab</button>":"")
-    +(next?'<button class="btn" type="button" data-go="'+next.id+'">Open next station tab: '+esc(next.name)+" →</button>":"")
+    +(next?'<button class="btn" type="button" data-go="'+next.id+'">Open next '+(s.line==="lc"?"stage":"station")+" tab: "+esc(next.name)+" →</button>":"")
     +'<button class="btn ghost" type="button" data-close>Close this tab</button>'
     +"</div>"
-    +'<p class="credit">Station, month and status from the metro map by <b>Aminata Mariétou GUEYE</b> · '
-    +'<a href="https://amgueye.dev" target="_blank" rel="noopener">amgueye.dev</a> — status at release; her sources: Microsoft Learn, Foundry blog; icons © Microsoft. '
-    +'Filed in this collection under <span class="mono">copilot-studio / '+esc(s.file.toLowerCase())+"</span>.</p>";
+    +(s.line==="lc"
+      ?'<p class="credit">My lifecycle — Zen’s own line, Day 0 triage to Day 60 proof or Park. '
+       +'Filed in this collection under <span class="mono">copilot-studio / '+esc(s.file.toLowerCase())+"</span>.</p>"
+      :'<p class="credit">Station, month and status from the metro map by <b>Aminata Mariétou GUEYE</b> · '
+       +'<a href="https://amgueye.dev" target="_blank" rel="noopener">amgueye.dev</a> — status at release; her sources: Microsoft Learn, Foundry blog; icons © Microsoft. '
+       +'Filed in this collection under <span class="mono">copilot-studio / '+esc(s.file.toLowerCase())+"</span>.</p>");
   $("station-panels").appendChild(panel);
   panel.querySelector("[data-back]").addEventListener("click",function(){activateTab("map")});
   panel.querySelector("[data-close]").addEventListener("click",function(){closeStationTab(id)});
@@ -543,7 +661,7 @@ Array.prototype.forEach.call($("filters").children,function(b){
 
 /* shelves jump to stations */
 var SHELVES=[
- {num:"01",id:"mar",t:"Lifecycle",p:"Build → Evaluation → Publish → Security & Governance → Analytics. The spine; March is its interchange.",where:"copilot-studio/lifecycle/"},
+ {num:"01",id:"lc-triage",t:"Lifecycle",p:"My lifecycle in timeline: Triage → Environment → Build → Evaluation → Publish → Security & Governance → Analytics → Day 60 Proof or Park.",where:"copilot-studio/lifecycle/"},
  {num:"02",id:"agent-eval",t:"Evaluation",p:"Zones, graders, test sets, CSV rules, Go / Rescope / Park. GA on both lines in March.",where:"lifecycle/evaluation/index.html"},
  {num:"03",id:"a2a",t:"MCP Learning",p:"Tools, Resources, Prompts — plus the A2A boundary and the denylist gate.",where:"copilot-studio/mcp-learning/"},
  {num:"04",id:"cicd",t:"Prompt Library",p:"Classify first, extract code second. Sixteen prompts, shelved with limits.",where:"copilot-studio/prompt-library/"},
@@ -665,7 +783,7 @@ $("dlReadme").addEventListener("click",function(){
     +"## 2026 metro map\n\nMagenta line: Copilot Studio. Blue line: Microsoft Foundry. Interchanges: March (evaluation) and October (harness).\n"
     +"Filled station = GA or default. Hollow station = Preview or RC.\n\n"
     +"Credit: metro map by Aminata Mariétou GUEYE, https://amgueye.dev — status at release; sources Microsoft Learn, Foundry blog; icons (c) Microsoft.\n\n"
-    +"## Lifecycle\n\n1. Build\n2. Evaluation\n3. Publish / Update\n4. Security & Governance\n5. Analytics\n\n"
+    +"## My lifecycle, in timeline\n\nDay 0 Triage (gate: MVP / Rescope / Park) -> Environment -> Build -> Evaluation (gate: no eval, no production) -> Publish / Update (gate: human Go) -> Security & Governance -> Analytics -> Day 60 Proof or Park (gate)\n\n"
     +"## Rules\n\n- Manual design eval, automated run eval, human decides Go / Rescope / Park.\n"
     +"- Eval is most important; feedback loop a must. No eval, no production.\n"
     +"- Critical cases at 100%. Safety failure is never averaged away.\n"
