@@ -16,3 +16,7 @@ Real mistakes, lifecycle checks, evaluation gates, security governance, analytic
 - governance/
 
 Readable page: https://zenchong.github.io/OppsMyAgentDidThis/
+
+## Credits
+
+Always credit places information came from, including links. No source, no claim.
