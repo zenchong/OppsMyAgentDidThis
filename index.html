@@ -117,6 +117,32 @@ section{scroll-margin-top:16px}
 .metro-foot .src{color:#c9d8f2;font-size:.85rem;text-align:right}
 .metro-foot a{color:#ffd97a}
 
+/* tabs: every station opens as its own tab, never a scroll down */
+.tabbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+ background:var(--bg);padding:12px 0 10px;margin:-8px 0 14px}
+.tab-wrap{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;
+ background:var(--surface);overflow:hidden;max-width:100%}
+.tab-wrap.active{background:#0a2547;border-color:#0a2547}
+.tab{border:0;background:none;color:var(--ink);font-weight:700;font-size:.9rem;padding:9px 6px 9px 14px;
+ display:inline-flex;align-items:center;gap:8px;text-align:left;line-height:1.2}
+.tab-wrap.active .tab{color:#fff}
+.tab:focus-visible,.tab-close:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tab-dot{flex:none;width:11px;height:11px;border-radius:50%}
+.tab-dot.map-dot{background:linear-gradient(90deg,#c2187a 50%,#1a5fd7 50%)}
+.tab-dot.cs{background:#c2187a}.tab-dot.fd{background:#1a5fd7}.tab-dot.ix{background:#0a2547;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.tab-close{border:0;background:none;color:var(--muted);font-size:1.05rem;line-height:1;padding:0 11px 0 5px;min-height:44px}
+.tab-wrap.active .tab-close{color:#c9d8f2}
+.tab-hint{color:var(--muted);font-size:.88rem;font-weight:600;padding-left:6px}
+.tab-panel[hidden],#below-map[hidden]{display:none}
+.detail{margin-top:0}
+.detail.cs{border-top:6px solid #c2187a}.detail.fd{border-top:6px solid #1a5fd7}.detail.ix{border-top:6px solid #0a2547}
+.station-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px}
+@media(max-width:720px){
+  .tab-wrap{flex:1 1 44%}
+  .tab{flex:1;padding-left:11px}
+  .tab-hint{flex-basis:100%;padding-left:2px}
+}
+
 /* shelves + classifier + rest (kept from reader page) */
 .shelf{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;background:var(--surface);
  border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;width:100%;text-align:left;color:var(--ink)}
@@ -176,10 +202,16 @@ footer{color:var(--muted);font-size:.88rem;margin-top:44px;border-top:1px solid 
 <body>
 <main class="wrap">
 
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Open tabs">
+    <span class="tab-wrap active" data-wrap="map"><button class="tab" type="button" role="tab" id="tab-map" data-tab="map" aria-selected="true" aria-controls="panel-map"><span class="tab-dot map-dot"></span>Metro Map</button></span>
+    <span class="tab-hint" id="tabHint">Tap a station — it opens here as a new tab, no scrolling down.</span>
+  </nav>
+
+  <div class="tab-panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map">
   <header class="metro-head">
     <h1>2026: what really changed</h1>
     <p>Copilot Studio and Microsoft Foundry, month by month, and what we’d love in 2027.</p>
-    <div class="learn">Tap every station to learn faster — what changed, why it matters, and what to try next.</div>
+    <div class="learn">Tap every station to learn faster — each one opens in its own tab: what changed, why it matters, and what to try next.</div>
   </header>
 
   <div class="map-card">
@@ -205,13 +237,15 @@ footer{color:var(--muted);font-size:.88rem;margin-top:44px;border-top:1px solid 
     </div>
   </div>
 
-  <article class="detail" id="detail" aria-live="polite"></article>
-
   <div class="metro-foot">
     <div class="next">Next milestone, 2027: can you prove your agent is right?</div>
     <div class="src"><b>Aminata Mariétou GUEYE</b> · <a href="https://amgueye.dev" target="_blank" rel="noopener">amgueye.dev</a><br>
     Status at release. Sources: Microsoft Learn, Foundry blog. Icons © Microsoft.</div>
   </div>
+
+  </div>
+  <div id="station-panels"></div>
+  <div id="below-map">
 
   <section aria-labelledby="shelves-h">
     <h2 id="shelves-h">Where each station is filed</h2>
@@ -297,6 +331,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:44px;border-top:1px solid 
   </section>
 
   <footer>Structure agreed 1 Jan 2027: Copilot Studio → Lifecycle → Evaluation, with MCP Learning, Prompt Library and Governance as sibling shelves. Existing spaces stay where they are; this hub only shelves them.</footer>
+  </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -408,7 +443,7 @@ STATIONS.forEach(function(s){
     b.style.left=s.x+"%";b.style.top=s.y+"%";
     b.innerHTML='<span class="lab">'+esc(s.name)+"<small>"+esc(s.status)+'</small></span><span class="stem"></span><span class="dot"></span>';
   }
-  b.addEventListener("click",function(){showStation(s.id,true)});
+  b.addEventListener("click",function(){openStationTab(s.id)});
   map.appendChild(b);stationBtns[s.id]=b;
 });
 
@@ -419,35 +454,79 @@ function linePill(s){
 }
 function updateProgress(){
   var n=Object.keys(visited).length;
-  $("progress").textContent=n+" of "+STATIONS.length+" stations visited"+(n===STATIONS.length?" — full line ridden. Next milestone, 2027: prove your agent is right.":" — tap a station to ride the line.");
+  $("progress").textContent=n+" of "+STATIONS.length+" stations visited"+(n===STATIONS.length?" — full line ridden. Next milestone, 2027: prove your agent is right.":" — tap a station; it opens as a new tab.");
 }
-function showStation(id,scroll){
+/* Every station is a new tab: clicking a station opens (or switches to) its
+   own tab panel at the top of the page. The detail is never below the map,
+   so there is no scrolling down to read a station. */
+var openTabs=[]; /* station ids, in tab order */
+function activateTab(id){
+  currentId=id;
+  $("panel-map").hidden=id!=="map";
+  $("below-map").hidden=id!=="map";
+  openTabs.forEach(function(k){$("panel-"+k).hidden=k!==id});
+  Array.prototype.forEach.call($("tabbar").querySelectorAll(".tab-wrap"),function(w){
+    var on=w.getAttribute("data-wrap")===id;
+    w.classList.toggle("active",on);
+    w.querySelector(".tab").setAttribute("aria-selected",on?"true":"false");
+  });
+  window.scrollTo(0,0);
+}
+function closeStationTab(id){
+  var i=openTabs.indexOf(id);if(i<0)return;
+  openTabs.splice(i,1);
+  var wrap=$("tabbar").querySelector('[data-wrap="'+id+'"]');if(wrap)wrap.remove();
+  var panel=$("panel-"+id);if(panel)panel.remove();
+  if(currentId===id)activateTab(openTabs.length?openTabs[Math.min(i,openTabs.length-1)]:"map");
+}
+function openStationTab(id){
   var i=STATIONS.map(function(s){return s.id}).indexOf(id);if(i<0)return;
-  var s=STATIONS[i];currentId=id;visited[id]=true;
+  var s=STATIONS[i];visited[id]=true;
   Object.keys(stationBtns).forEach(function(k){
     stationBtns[k].setAttribute("aria-pressed",k===id?"true":"false");
     stationBtns[k].classList.toggle("visited",!!visited[k]);
   });
   updateProgress();
+  if(openTabs.indexOf(id)>-1){activateTab(id);$("tab-"+id).focus({preventScroll:true});return}
+  openTabs.push(id);
+  var hint=$("tabHint");if(hint)hint.remove();
+  var wrap=document.createElement("span");wrap.className="tab-wrap";wrap.setAttribute("data-wrap",id);
+  wrap.innerHTML='<button class="tab" type="button" role="tab" id="tab-'+id+'" data-tab="'+id
+    +'" aria-selected="false" aria-controls="panel-'+id+'"><span class="tab-dot '+s.line+'"></span>'
+    +esc(s.name)+'</button>'
+    +'<button class="tab-close" type="button" aria-label="Close '+esc(s.name)+' tab">×</button>';
+  wrap.querySelector(".tab").addEventListener("click",function(){activateTab(id)});
+  wrap.querySelector(".tab-close").addEventListener("click",function(){closeStationTab(id)});
+  $("tabbar").appendChild(wrap);
   var prev=STATIONS[i-1],next=STATIONS[i+1];
-  $("detail").innerHTML='<div class="crumb">2026 / '+esc(s.month)+" / "+esc(s.file)+"</div>"
+  var panel=document.createElement("article");
+  panel.className="tab-panel detail "+s.line;panel.id="panel-"+id;
+  panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby","tab-"+id);panel.hidden=true;
+  panel.innerHTML='<div class="station-top"><span class="crumb">Station tab · 2026 / '+esc(s.month)+" / "+esc(s.file)+"</span>"
+    +'<button class="btn ghost" type="button" data-back>← Back to Metro Map tab</button></div>'
     +"<h3>"+esc(s.name)+"</h3>"
     +"<div>"+linePill(s)+'<span class="pill '+(s.ga?"ga":"prev")+'">'+esc(s.status)+"</span></div>"
     +"<p>"+esc(s.what)+"</p>"
     +'<div class="learn-box"><b>Learn faster:</b> '+esc(s.learn.replace(/^Learn faster: /,""))+"</div>"
     +'<div class="row">'
-    +(prev?'<button class="btn ghost" type="button" data-go="'+prev.id+'">← '+esc(prev.name)+"</button>":"")
-    +(next?'<button class="btn" type="button" data-go="'+next.id+'">Next station: '+esc(next.name)+" →</button>":"")
+    +(prev?'<button class="btn ghost" type="button" data-go="'+prev.id+'">← Open '+esc(prev.name)+" tab</button>":"")
+    +(next?'<button class="btn" type="button" data-go="'+next.id+'">Open next station tab: '+esc(next.name)+" →</button>":"")
+    +'<button class="btn ghost" type="button" data-close>Close this tab</button>'
     +"</div>"
     +'<p class="credit">Station, month and status from the metro map by <b>Aminata Mariétou GUEYE</b> · '
     +'<a href="https://amgueye.dev" target="_blank" rel="noopener">amgueye.dev</a> — status at release; her sources: Microsoft Learn, Foundry blog; icons © Microsoft. '
     +'Filed in this collection under <span class="mono">copilot-studio / '+esc(s.file.toLowerCase())+"</span>.</p>";
-  Array.prototype.forEach.call($("detail").querySelectorAll("[data-go]"),function(b){
-    b.addEventListener("click",function(){showStation(b.getAttribute("data-go"),true)});
+  $("station-panels").appendChild(panel);
+  panel.querySelector("[data-back]").addEventListener("click",function(){activateTab("map")});
+  panel.querySelector("[data-close]").addEventListener("click",function(){closeStationTab(id)});
+  Array.prototype.forEach.call(panel.querySelectorAll("[data-go]"),function(b){
+    b.addEventListener("click",function(){openStationTab(b.getAttribute("data-go"))});
   });
-  if(scroll)$("detail").scrollIntoView({behavior:"smooth",block:"nearest"});
+  activateTab(id);
+  $("tab-"+id).focus({preventScroll:true});
 }
-showStation("mar",false);
+$("tab-map").addEventListener("click",function(){activateTab("map")});
+updateProgress();
 
 /* filters */
 Array.prototype.forEach.call($("filters").children,function(b){
@@ -474,7 +553,7 @@ var shelvesEl=$("shelves");
 SHELVES.forEach(function(sh){
   var b=document.createElement("button");b.type="button";b.className="shelf";
   b.innerHTML='<span class="num">'+sh.num+"</span><span><h3>"+esc(sh.t)+"</h3><p>"+esc(sh.p)+'</p></span><span class="where">'+esc(sh.where)+"</span>";
-  b.addEventListener("click",function(){showStation(sh.id,false);window.scrollTo({top:0,behavior:"smooth"})});
+  b.addEventListener("click",function(){openStationTab(sh.id)});
   shelvesEl.appendChild(b);
 });
 
