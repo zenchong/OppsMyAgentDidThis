@@ -1,6 +1,8 @@
 # Opps My Agent Did This
 
-About preventing shameful events using Copilot Studio.
+Help people learn Copilot Studio faster.
+
+Real mistakes, lifecycle checks, evaluation gates, security governance, analytics. Learn from what agents did, before production teaches harder.
 
 ## Structure
 
@@ -12,3 +14,5 @@ About preventing shameful events using Copilot Studio.
 - mcp-learning/
 - prompt-library/
 - governance/
+
+Readable page: https://zenchong.github.io/OppsMyAgentDidThis/
